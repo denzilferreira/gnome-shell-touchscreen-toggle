@@ -26,17 +26,28 @@ shows "Setup required" or "Unavailable" and is not clickable.
 
 ## Install
 
-The extension lives in
-`~/.local/share/gnome-shell/extensions/touchscreen-toggle@ferreira.local/`.
+### From source
 
-1. Install the privileged helper and PolicyKit action once:
+```sh
+git clone https://github.com/denzilferreira/gnome-shell-touchscreen-toggle.git
+cd gnome-shell-touchscreen-toggle
 
-   ```sh
-   sudo ./install.sh
-   ```
+# 1. Install the privileged helper and PolicyKit action once
+sudo ./install.sh
 
-2. Log out and back in (or enable the extension from Extensions if it is not
-   already enabled), then click the **Touchscreen** tile in Quick Settings.
+# 2. Copy the extension into your user extensions directory under the UUID
+#    declared in metadata.json
+uuid=$(sed -n 's/^ *"uuid": *"\([^"]*\)".*/\1/p' metadata.json)
+dest="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$uuid"
+mkdir -p "$dest"
+cp extension.js metadata.json README.md LICENSE "$dest/"
+
+# 3. Enable the extension
+gnome-extensions enable "$uuid"
+```
+
+Log out and back in (or enable the extension from the Extensions app if it is
+not already enabled), then click the **Touchscreen** tile in Quick Settings.
 
 To remove the privileged pieces later:
 

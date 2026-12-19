@@ -1,0 +1,108 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Enable or disable touchscreen input at runtime by toggling the kernel
+# input device "inhibited" attribute for every evdev input node tagged
+# ID_INPUT_TOUCHSCREEN=1 by udev. Touchpads and other devices are not touched.
+#
+# Usage: touchscreen-toggle-helper {status|enable|disable}
+#
+# "status" only reads sysfs and can be run by any user. "enable" and "disable"
+# write to sysfs and must run as root (the extension runs this script through
+# pkexec using the installed PolicyKit action).
+
+set -eu
+
+SYSFS_INPUT_DIR=/sys/class/input
+
+usage() {
+    echo "usage: $(basename "$0") {status|enable|disable}" >&2
+    exit 2
+}
+
+[ "$#" -eq 1 ] || usage
+action=$1
+case "$action" in
+    status|enable|disable) ;;
+    *) usage ;;
+esac
+
+if ! command -v udevadm >/dev/null 2>&1; then
+    echo "error: udevadm is required to identify touchscreen devices" >&2
+    exit 1
+fi
+
+is_touchscreen() {
+    udevadm info --query=property --path="$1" 2>/dev/null |
+        grep -qx 'ID_INPUT_TOUCHSCREEN=1'
+}
+
+# Collect and validate every touchscreen before reading or changing anything.
+# The script takes no device paths or arbitrary values from the caller.
+set --
+for dev in "$SYSFS_INPUT_DIR"/input*; do
+    [ -d "$dev" ] || continue
+    is_touchscreen "$dev" || continue
+    if [ ! -e "$dev/inhibited" ]; then
+        echo "error: $dev does not expose the kernel inhibited attribute" >&2
+        exit 1
+    fi
+    set -- "$@" "$dev"
+done
+
+if [ "$#" -eq 0 ]; then
+    echo "error: no touchscreen input device found" >&2
+    exit 1
+fi
+
+if [ "$action" = status ]; then
+    enabled=0
+    disabled=0
+    for dev in "$@"; do
+        value=$(cat "$dev/inhibited" 2>/dev/null || true)
+        case "$value" in
+            1) disabled=$((disabled + 1)) ;;
+            0) enabled=$((enabled + 1)) ;;
+            *)
+                echo "error: cannot read $dev/inhibited" >&2
+                exit 1
+                ;;
+        esac
+    done
+
+    if [ "$disabled" -eq 0 ]; then
+        echo enabled
+    elif [ "$enabled" -eq 0 ]; then
+        echo disabled
+    else
+        echo mixed
+    fi
+    exit 0
+fi
+
+case "$action" in
+    enable) value=0 ;;
+    disable) value=1 ;;
+esac
+
+# Check write access up front so a non-root run cannot leave some devices
+# toggled and others untouched.
+for dev in "$@"; do
+    if [ ! -w "$dev/inhibited" ]; then
+        echo "error: permission denied writing $dev/inhibited" >&2
+        exit 1
+    fi
+done
+
+for dev in "$@"; do
+    if ! printf '%s\n' "$value" > "$dev/inhibited" 2>/dev/null; then
+        echo "error: cannot write $dev/inhibited" >&2
+        exit 1
+    fi
+done
+
+if [ "$value" -eq 1 ]; then
+    echo disabled
+else
+    echo enabled
+fi

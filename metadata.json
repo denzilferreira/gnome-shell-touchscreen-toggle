@@ -1,0 +1,16 @@
+{
+  "uuid": "touchscreen-toggle@ferreira.local",
+  "name": "Touchscreen Toggle",
+  "description": "Enable or disable touchscreen touch input at runtime from Quick Settings, without logging out or unloading drivers. Touchpads and other input devices are left untouched.",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "version-name": "1.0.0",
+  "gettext-domain": "touchscreen-toggle"
+}

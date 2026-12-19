@@ -1,0 +1,77 @@
+# Touchscreen Toggle
+
+A GNOME Shell extension that enables or disables touchscreen touch input at
+runtime from the Quick Settings menu — no logout, restart, or driver unload
+required. Touchpads, mice, and keyboards are unaffected.
+
+## How it works
+
+The extension discovers input devices tagged `ID_INPUT_TOUCHSCREEN=1` by udev
+and toggles each kernel input device's `/sys/class/input/inputN/inhibited`
+attribute. When inhibited, the kernel stops delivering touch events to
+libinput/Mutter, so touches are ignored by the compositor and all Wayland
+clients. Re-enabling writes `0` and touch works again immediately.
+
+Because sysfs input attributes are root-owned, toggling uses a small helper
+installed at `/usr/local/libexec/touchscreen-toggle-helper`. A PolicyKit action
+installed alongside it permits the active local session to run only that
+helper (with no arguments other than `enable` or `disable`) through `pkexec`,
+so toggling does not prompt for a password. The helper itself accepts no
+device paths or arbitrary values.
+
+Requires a kernel that exposes the input `inhibited` attribute (present in
+Fedora 45's kernel; check for `/sys/class/input/input*/inhibited`). If the
+helper, attribute, or PolicyKit action is unavailable, the Quick Settings tile
+shows "Setup required" or "Unavailable" and is not clickable.
+
+## Install
+
+The extension lives in
+`~/.local/share/gnome-shell/extensions/touchscreen-toggle@ferreira.local/`.
+
+1. Install the privileged helper and PolicyKit action once:
+
+   ```sh
+   sudo ./install.sh
+   ```
+
+2. Log out and back in (or enable the extension from Extensions if it is not
+   already enabled), then click the **Touchscreen** tile in Quick Settings.
+
+To remove the privileged pieces later:
+
+```sh
+sudo ./uninstall.sh
+```
+
+## Usage
+
+Open Quick Settings (top-right system menu). The **Touchscreen** tile shows:
+
+- **On** / checked: touchscreen input is enabled.
+- **Off** / unchecked: touchscreen input is disabled. A small
+  `touch-disabled-symbolic` icon also appears in the top bar as a reminder.
+- **Unavailable** / **Setup required**: no supported touchscreen was found or
+  the helper/policy has not been installed.
+
+Clicking the tile toggles all detected touchscreen input devices together.
+Keep a keyboard or mouse handy when disabling touch on a touch-only device.
+
+The state is read from the kernel each time, so it is never persisted across
+reboots: after a reboot touch input starts enabled again. This avoids locking
+out a touch-only device across restarts.
+
+## Files
+
+- `extension.js` — Quick Settings tile, panel reminder icon, hotplug refresh.
+- `touchscreen-toggle-helper` — POSIX shell helper using `udevadm` and sysfs.
+- `local.ferreira.touchscreen-toggle.policy` — PolicyKit action tied to the
+  installed helper path.
+- `install.sh` / `uninstall.sh` — install/remove the helper and policy as root.
+- `metadata.json` — GNOME Shell extension metadata.
+
+## License
+
+Touchscreen Toggle is free software licensed under the GNU General Public
+License, version 3 or (at your option) any later version. See
+[LICENSE](LICENSE).

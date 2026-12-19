@@ -76,7 +76,7 @@ out a touch-only device across restarts.
 
 - `extension.js` — Quick Settings tile, panel reminder icon, hotplug refresh.
 - `touchscreen-toggle-helper` — POSIX shell helper using `udevadm` and sysfs.
-- `local.ferreira.touchscreen-toggle.policy` — PolicyKit action tied to the
+- `io.github.denzilferreira.touchscreen-toggle.policy` — PolicyKit action tied to the
   installed helper path.
 - `install.sh` / `uninstall.sh` — install/remove the helper and policy as root.
 - `metadata.json` — GNOME Shell extension metadata.

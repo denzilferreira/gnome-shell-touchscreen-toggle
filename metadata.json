@@ -1,5 +1,5 @@
 {
-  "uuid": "touchscreen-toggle@ferreira.local",
+  "uuid": "touchscreen-toggle@denzilferreira.github.io",
   "name": "Touchscreen Toggle",
   "description": "Enable or disable touchscreen touch input at runtime from Quick Settings, without logging out or unloading drivers. Touchpads and other input devices are left untouched.",
   "shell-version": [

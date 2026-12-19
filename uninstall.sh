@@ -13,7 +13,7 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 HELPER_DEST=/usr/local/libexec/touchscreen-toggle-helper
-POLICY_DEST=/usr/share/polkit-1/actions/local.ferreira.touchscreen-toggle.policy
+POLICY_DEST=/usr/share/polkit-1/actions/io.github.denzilferreira.touchscreen-toggle.policy
 
 rm -f "$HELPER_DEST" "$POLICY_DEST"
 echo "Removed $HELPER_DEST"

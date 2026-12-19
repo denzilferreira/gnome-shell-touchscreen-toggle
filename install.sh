@@ -15,9 +15,9 @@ fi
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 HELPER_SRC="$SCRIPT_DIR/touchscreen-toggle-helper"
-POLICY_SRC="$SCRIPT_DIR/local.ferreira.touchscreen-toggle.policy"
+POLICY_SRC="$SCRIPT_DIR/io.github.denzilferreira.touchscreen-toggle.policy"
 HELPER_DEST=/usr/local/libexec/touchscreen-toggle-helper
-POLICY_DEST=/usr/share/polkit-1/actions/local.ferreira.touchscreen-toggle.policy
+POLICY_DEST=/usr/share/polkit-1/actions/io.github.denzilferreira.touchscreen-toggle.policy
 
 [ -f "$HELPER_SRC" ] || { echo "error: missing $HELPER_SRC" >&2; exit 1; }
 [ -f "$POLICY_SRC" ] || { echo "error: missing $POLICY_SRC" >&2; exit 1; }

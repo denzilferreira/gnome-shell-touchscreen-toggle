@@ -65,6 +65,11 @@ Open Quick Settings (top-right system menu). The **Touchscreen** tile shows:
 - **Unavailable** / **Setup required**: no supported touchscreen was found or
   the helper/policy has not been installed.
 
+Extension preferences (open from the Extensions app or with
+`gnome-extensions prefs touchscreen-toggle@denzilferreira.github.io`) show the
+setup status, the exact `install.sh` command with a copy button, and next
+steps.
+
 Clicking the tile toggles all detected touchscreen input devices together.
 Keep a keyboard or mouse handy when disabling touch on a touch-only device.
 
@@ -75,6 +80,7 @@ out a touch-only device across restarts.
 ## Files
 
 - `extension.js` — Quick Settings tile, panel reminder icon, hotplug refresh.
+- `prefs.js` — preferences page with setup status and copyable install command.
 - `touchscreen-toggle-helper` — POSIX shell helper using `udevadm` and sysfs.
 - `io.github.denzilferreira.touchscreen-toggle.policy` — PolicyKit action tied to the
   installed helper path.

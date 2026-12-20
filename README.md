@@ -4,6 +4,12 @@ A GNOME Shell extension that enables or disables touchscreen touch input at
 runtime from the Quick Settings menu — no logout, restart, or driver unload
 required. Touchpads, mice, and keyboards are unaffected.
 
+## Screenshots
+
+![Touchscreen Toggle tile in Quick Settings with the touchscreen off](screenshots/quick-settings.png)
+
+![Touchscreen Toggle preferences showing setup status and instructions](screenshots/preferences.png)
+
 ## How it works
 
 The extension discovers input devices tagged `ID_INPUT_TOUCHSCREEN=1` by udev
@@ -40,7 +46,9 @@ sudo ./install.sh
 uuid=$(sed -n 's/^ *"uuid": *"\([^"]*\)".*/\1/p' metadata.json)
 dest="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$uuid"
 mkdir -p "$dest"
-cp extension.js metadata.json README.md LICENSE "$dest/"
+cp extension.js prefs.js install.sh uninstall.sh touchscreen-toggle-helper \
+    io.github.denzilferreira.touchscreen-toggle.policy \
+    metadata.json README.md LICENSE "$dest/"
 
 # 3. Enable the extension
 gnome-extensions enable "$uuid"

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Touchscreen Toggle — enable or disable touchscreen touch input at runtime
+// Touchscreen Input Toggle — enable or disable touchscreen touch input at runtime
 // from the GNOME Quick Settings menu. Works on Wayland by toggling the kernel
 // input device "inhibited" attribute through a root-owned helper.
 
@@ -14,9 +14,35 @@ import {QuickToggle, SystemIndicator} from 'resource:///org/gnome/shell/ui/quick
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const HELPER_PATH = '/usr/local/libexec/touchscreen-toggle-helper';
+const POLICY_PATH =
+    '/usr/share/polkit-1/actions/io.github.denzilferreira.touchscreen-toggle.policy';
 const PKEXEC_PATH = GLib.find_program_in_path('pkexec') ?? '/usr/bin/pkexec';
 
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');
+Gio._promisify(Gio.File.prototype, 'query_info_async', 'query_info_finish');
+
+async function isInstalledFile(path, requireExecutable = false) {
+    try {
+        const info = await Gio.File.new_for_path(path).query_info_async(
+            'standard::type,unix::uid,unix::mode,access::can-execute',
+            Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS,
+            GLib.PRIORITY_DEFAULT,
+            null);
+        if (info.get_file_type() !== Gio.FileType.REGULAR)
+            return false;
+        if (info.get_attribute_uint32('unix::uid') !== 0)
+            return false;
+        const mode = info.get_attribute_uint32('unix::mode');
+        if (mode & 0o022)
+            return false;
+        if (requireExecutable &&
+            !info.get_attribute_boolean('access::can-execute'))
+            return false;
+        return true;
+    } catch {
+        return false;
+    }
+}
 
 const TouchscreenToggle = GObject.registerClass(
 class TouchscreenToggle extends QuickToggle {
@@ -76,12 +102,23 @@ class TouchscreenToggle extends QuickToggle {
         this._indicator._syncIndicator();
     }
 
+    async _checkSetup() {
+        const helperOk = await isInstalledFile(HELPER_PATH, true);
+        if (!helperOk)
+            return false;
+        return isInstalledFile(POLICY_PATH);
+    }
+
     async refresh() {
         if (this._destroyed || this._busy)
             return;
         const refreshId = ++this._refreshId;
 
-        if (!GLib.file_test(HELPER_PATH, GLib.FileTest.EXISTS)) {
+        const setupOk = await this._checkSetup();
+        if (this._destroyed || this._busy || refreshId !== this._refreshId)
+            return;
+
+        if (!setupOk) {
             this._setUnavailable(_('Setup required'));
             return;
         }
@@ -92,7 +129,7 @@ class TouchscreenToggle extends QuickToggle {
         } catch (error) {
             if (this._destroyed || this._busy || refreshId !== this._refreshId)
                 return;
-            console.debug(`Touchscreen Toggle: ${error.message}`);
+            console.debug(`Touchscreen Input Toggle: ${error.message}`);
             this._setUnavailable(_('Unavailable'));
             return;
         }
@@ -119,6 +156,12 @@ class TouchscreenToggle extends QuickToggle {
         this.subtitle = _('Applying…');
 
         try {
+            const setupOk = await this._checkSetup();
+            if (this._destroyed)
+                return;
+            if (!setupOk)
+                throw new Error(_('Setup required'));
+
             await this._runHelper([
                 PKEXEC_PATH,
                 HELPER_PATH,
@@ -126,7 +169,7 @@ class TouchscreenToggle extends QuickToggle {
             ]);
         } catch (error) {
             if (!this._destroyed)
-                Main.notifyError(_('Touchscreen Toggle'), error.message);
+                Main.notifyError(_('Touchscreen Input Toggle'), error.message);
         }
 
         if (this._destroyed)

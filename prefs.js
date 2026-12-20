@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Preferences for the Touchscreen Toggle extension: show setup status and
-// instructions for installing the privileged helper and PolicyKit action.
+// Preferences for the Touchscreen Input Toggle extension: show setup status
+// and instructions for installing the privileged helper and PolicyKit action.
 
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
-import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
 import {
@@ -17,18 +17,43 @@ import {
 const HELPER_PATH = '/usr/local/libexec/touchscreen-toggle-helper';
 const POLICY_PATH =
     '/usr/share/polkit-1/actions/io.github.denzilferreira.touchscreen-toggle.policy';
+const INSTALL_COMMAND =
+    'git clone https://github.com/denzilferreira/gnome-shell-touchscreen-toggle.git\n' +
+    'sudo ./gnome-shell-touchscreen-toggle/install.sh';
+
+function isInstalledFile(path, requireExecutable = false) {
+    try {
+        const info = Gio.File.new_for_path(path).query_info(
+            'standard::type,unix::uid,unix::mode,access::can-execute',
+            Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS,
+            null);
+        if (info.get_file_type() !== Gio.FileType.REGULAR)
+            return false;
+        if (info.get_attribute_uint32('unix::uid') !== 0)
+            return false;
+        const mode = info.get_attribute_uint32('unix::mode');
+        if (mode & 0o022)
+            return false;
+        if (requireExecutable &&
+            !info.get_attribute_boolean('access::can-execute'))
+            return false;
+        return true;
+    } catch {
+        return false;
+    }
+}
 
 function addCopyButton(row, command, window) {
     const copyButton = new Gtk.Button({
         icon_name: 'edit-copy-symbolic',
         valign: Gtk.Align.CENTER,
-        tooltip_text: _('Copy command'),
+        tooltip_text: _('Copy commands'),
     });
     copyButton.add_css_class('flat');
     copyButton.connect('clicked', () => {
         Gdk.Display.get_default()?.get_clipboard().set(command);
         window.add_toast(new Adw.Toast({
-            title: _('Command copied to clipboard'),
+            title: _('Commands copied to clipboard'),
             timeout: 2,
         }));
     });
@@ -38,7 +63,7 @@ function addCopyButton(row, command, window) {
 export default class TouchscreenTogglePreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const page = new Adw.PreferencesPage({
-            title: _('Touchscreen Toggle'),
+            title: _('Touchscreen Input Toggle'),
             icon_name: 'input-touchpad-symbolic',
         });
         window.add(page);
@@ -78,10 +103,8 @@ export default class TouchscreenTogglePreferences extends ExtensionPreferences {
         statusGroup.add(policyRow);
 
         const updateStatus = () => {
-            const helperInstalled =
-                GLib.file_test(HELPER_PATH, GLib.FileTest.EXISTS);
-            const policyInstalled =
-                GLib.file_test(POLICY_PATH, GLib.FileTest.EXISTS);
+            const helperInstalled = isInstalledFile(HELPER_PATH, true);
+            const policyInstalled = isInstalledFile(POLICY_PATH);
             const setupComplete = helperInstalled && policyInstalled;
 
             statusRow.title = setupComplete
@@ -89,7 +112,7 @@ export default class TouchscreenTogglePreferences extends ExtensionPreferences {
                 : _('Setup required');
             statusRow.subtitle = setupComplete
                 ? _('You can toggle the touchscreen from Quick Settings.')
-                : _('Run the install command below once.');
+                : _('Run the setup commands below once.');
             statusIcon.icon_name = setupComplete
                 ? 'object-select-symbolic'
                 : 'dialog-warning-symbolic';
@@ -120,19 +143,17 @@ export default class TouchscreenTogglePreferences extends ExtensionPreferences {
 
         const installGroup = new Adw.PreferencesGroup({
             title: _('Setup instructions'),
-            description: _('Touchscreen Toggle needs a small root-owned helper and PolicyKit action to change touchscreen input. This one-time setup cannot be done automatically from this window.'),
+            description: _('This extension needs a small root-owned helper and PolicyKit action to change touchscreen input. This one-time setup cannot be done automatically from this window.'),
         });
         page.add(installGroup);
 
-        const installCommand =
-            `sudo ${GLib.shell_quote(`${this.path}/install.sh`)}`;
         const commandRow = new Adw.ActionRow({
-            title: _('Run this command in a terminal'),
-            subtitle: installCommand,
+            title: _('Run these commands in a terminal'),
+            subtitle: INSTALL_COMMAND,
             subtitle_selectable: true,
-            subtitle_lines: 0,
+            subtitle_lines: 2,
         });
-        addCopyButton(commandRow, installCommand, window);
+        addCopyButton(commandRow, INSTALL_COMMAND, window);
         installGroup.add(commandRow);
 
         const passwordRow = new Adw.ActionRow({

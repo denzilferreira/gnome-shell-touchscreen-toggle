@@ -1,4 +1,4 @@
-# Touchscreen Toggle
+# Touchscreen Input Toggle
 
 A GNOME Shell extension that enables or disables touchscreen touch input at
 runtime from the Quick Settings menu — no logout, restart, or driver unload
@@ -6,9 +6,9 @@ required. Touchpads, mice, and keyboards are unaffected.
 
 ## Screenshots
 
-![Touchscreen Toggle tile in Quick Settings with the touchscreen off](screenshots/quick-settings.png)
+![Touchscreen Input Toggle tile in Quick Settings with the touchscreen off](screenshots/quick-settings.png)
 
-![Touchscreen Toggle preferences showing setup status and instructions](screenshots/preferences.png)
+![Touchscreen Input Toggle preferences showing setup status and instructions](screenshots/preferences.png)
 
 ## How it works
 
@@ -32,6 +32,19 @@ shows "Setup required" or "Unavailable" and is not clickable.
 
 ## Install
 
+### From extensions.gnome.org
+
+Install the extension from extensions.gnome.org, then set up the root-owned
+helper and PolicyKit action once from the public repository:
+
+```sh
+git clone https://github.com/denzilferreira/gnome-shell-touchscreen-toggle.git
+sudo ./gnome-shell-touchscreen-toggle/install.sh
+```
+
+Open Quick Settings again to refresh the extension status after installing the
+helper.
+
 ### From source
 
 ```sh
@@ -46,9 +59,7 @@ sudo ./install.sh
 uuid=$(sed -n 's/^ *"uuid": *"\([^"]*\)".*/\1/p' metadata.json)
 dest="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$uuid"
 mkdir -p "$dest"
-cp extension.js prefs.js install.sh uninstall.sh touchscreen-toggle-helper \
-    io.github.denzilferreira.touchscreen-toggle.policy \
-    metadata.json README.md LICENSE "$dest/"
+cp extension.js prefs.js metadata.json README.md LICENSE "$dest/"
 
 # 3. Enable the extension
 gnome-extensions enable "$uuid"
@@ -75,8 +86,7 @@ Open Quick Settings (top-right system menu). The **Touchscreen** tile shows:
 
 Extension preferences (open from the Extensions app or with
 `gnome-extensions prefs touchscreen-toggle@denzilferreira.github.io`) show the
-setup status, the exact `install.sh` command with a copy button, and next
-steps.
+setup status, the helper setup commands with a copy button, and next steps.
 
 Clicking the tile toggles all detected touchscreen input devices together.
 Keep a keyboard or mouse handy when disabling touch on a touch-only device.
@@ -97,6 +107,6 @@ out a touch-only device across restarts.
 
 ## License
 
-Touchscreen Toggle is free software licensed under the GNU General Public
+Touchscreen Input Toggle is free software licensed under the GNU General Public
 License, version 3 or (at your option) any later version. See
 [LICENSE](LICENSE).

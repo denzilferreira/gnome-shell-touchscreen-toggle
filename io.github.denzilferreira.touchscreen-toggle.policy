@@ -3,7 +3,7 @@
  "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
-  <vendor>Touchscreen Toggle</vendor>
+  <vendor>Touchscreen Input Toggle</vendor>
   <action id="io.github.denzilferreira.touchscreen-toggle">
     <description>Enable or disable touchscreen input</description>
     <message>Authentication is required to change touchscreen input</message>

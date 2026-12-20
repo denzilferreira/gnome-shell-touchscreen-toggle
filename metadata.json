@@ -1,16 +1,10 @@
 {
   "uuid": "touchscreen-toggle@denzilferreira.github.io",
-  "name": "Touchscreen Toggle",
-  "description": "Enable or disable touchscreen touch input at runtime from Quick Settings, without logging out or unloading drivers. Touchpads and other input devices are left untouched.",
+  "name": "Touchscreen Input Toggle",
+  "description": "Enable or disable touchscreen touch input at runtime from Quick Settings, without logging out or unloading drivers. Touchpads and other input devices are left untouched.\n\nToggling uses a separately installed root-owned helper at /usr/local/libexec/touchscreen-toggle-helper through PolicyKit/pkexec. The extension installs nothing itself. Preferences can copy the setup commands to the clipboard.",
   "shell-version": [
-    "45",
-    "46",
-    "47",
-    "48",
-    "49",
-    "50",
     "51"
   ],
   "version-name": "1.0.0",
-  "gettext-domain": "touchscreen-toggle"
+  "url": "https://github.com/denzilferreira/gnome-shell-touchscreen-toggle"
 }

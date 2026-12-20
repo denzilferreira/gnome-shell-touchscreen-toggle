@@ -31,4 +31,4 @@ fi
 
 echo "Installed $HELPER_DEST"
 echo "Installed $POLICY_DEST"
-echo "Reload or enable the Touchscreen Toggle extension to use it."
+echo "Reload or enable the Touchscreen Input Toggle extension to use it."
